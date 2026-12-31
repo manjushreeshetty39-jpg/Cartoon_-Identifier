@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cartoon Identifier</title>
+  <style>
+    :root {
+      --ink: #1e2230;
+      --paper: #fffdf7;
+      --yellow: #ffd43b;
+      --coral: #ff6b6b;
+      --teal: #2ec4b6;
+      --sky: #4dabf7;
+      --purple: #845ef7;
+      --orange: #ff922b;
+      --green: #37b24d;
+      --muted: #495065;
+      --shadow: 6px 6px 0 var(--ink);
+      --shadow-sm: 4px 4px 0 var(--ink);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Nunito", "Trebuchet MS", "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      min-height: 100vh;
+      background-color: #74c0fc;
+      background-image:
+        radial-gradient(rgba(255, 255, 255, 0.38) 2px, transparent 2px),
+        linear-gradient(135deg, #6ec6ff 0%, #ffe066 52%, #ffa8a8 100%);
+      background-size: 26px 26px, 100% 100%;
+      background-attachment: fixed;
+      padding: 28px 16px 56px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .hero {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: var(--yellow);
+      border: 3px solid var(--ink);
+      border-radius: 999px;
+      padding: 5px 16px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 14px;
+      transform: rotate(-1.5deg);
+    }
+
+    h1 {
+      font-family: "Fredoka", "Comic Sans MS", "Trebuchet MS", system-ui, sans-serif;
+      font-size: clamp(2.25rem, 5.5vw, 3.6rem);
+      font-weight: 900;
+      line-height: 1.05;
+      color: #ffffff;
+      text-shadow:
+        -3px -3px 0 var(--ink),
+         3px -3px 0 var(--ink),
+        -3px  3px 0 var(--ink),
+         3px  3px 0 var(--ink),
+         0px  7px 0 var(--ink);
+      margin-bottom: 12px;
+      letter-spacing: 0.01em;
+    }
+
+    .subtitle {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--ink);
+      background: rgba(255, 253, 247, 0.85);
+      display: inline-block;
+      padding: 8px 18px;
+      border-radius: 14px;
+      border: 2.5px solid var(--ink);
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+
+    /* Cards */
+    .panel {
+      background: var(--paper);
+      border: 3px solid var(--ink);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    /* Upload area */
+    .drop-zone {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 12px;
+      padding: 32px 20px;
+      background: #f0f9ff;
+      border: 3px dashed var(--sky);
+      border-radius: 20px;
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .drop-zone:hover,
+    .drop-zone.dragover {
+      background: #fff9db;
+      border-color: var(--purple);
+      transform: translateY(-2px);
+    }
+
+    .drop-icon {
+      width: 66px;
+      height: 66px;
+      border-radius: 20px;
+      background: var(--teal);
+      border: 3px solid var(--ink);
+      box-shadow: var(--shadow-sm);
+      display: grid;
+      place-items: center;
+      font-size: 2rem;
+    }
+
+    .drop-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .drop-hint {
+      font-size: 0.92rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .file-input {
+      display: none;
+    }
+
+    /* Buttons */
+    .btn {
+      appearance: none;
+      border: 3px solid var(--ink);
+      border-radius: 14px;
+      padding: 12px 24px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: var(--ink);
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 var(--ink);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-upload {
+      background: var(--yellow);
+    }
+
+    .btn-identify {
+      background: var(--coral);
+      color: #fff;
+      font-size: 1.08rem;
+      padding: 14px 30px;
+    }
+
+    .btn-secondary {
+      background: #e9ecef;
+      font-size: 0.92rem;
+      padding: 9px 16px;
+    }
+
+    /* Preview */
+    .preview-box {
+      display: none;
+      margin-top: 20px;
+      background: #fff9db;
+      border: 3px solid var(--ink);
+      border-radius: 20px;
+      padding: 16px;
+      gap: 18px;
+      align-items: center;
+    }
+
+    .preview-box.visible {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .preview-frame {
+      flex: 0 1 280px;
+      background: #fff;
+      border: 3px solid var(--ink);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .preview-frame img {
+      display: block;
+      width: 100%;
+      max-height: 260px;
+      object-fit: contain;
+      background: #f8f9fa;
+    }
+
+    .preview-meta {
+      flex: 1 1 220px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .file-pill {
+      background: #fff;
+      border: 2.5px solid var(--ink);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      word-break: break-word;
+    }
+
+    .privacy-note {
+      font-size: 0.86rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 22px;
+    }
+
+    /* Error alert */
+    .alert-error {
+      display: none;
+      background: #ffe3e3;
+      border: 3px solid var(--ink);
+      border-left: 10px solid var(--coral);
+      border-radius: 16px;
+      padding: 14px 18px;
+      font-weight: 800;
+      color: #8a1c1c;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 22px;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .alert-error.visible {
+      display: flex;
+    }
+
+    /* Loading animation */
+    .loading-card {
+      display: none;
+      text-align: center;
+      padding: 34px 20px;
+    }
+
+    .loading-card.visible {
+      display: block;
+    }
+
+    .bouncer-row {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 3px solid var(--ink);
+      animation: bounce 0.7s infinite alternate ease-in-out;
+    }
+
+    .dot:nth-child(1) { background: var(--coral); animation-delay: 0s; }
+    .dot:nth-child(2) { background: var(--yellow); animation-delay: 0.14s; }
+    .dot:nth-child(3) { background: var(--teal); animation-delay: 0.28s; }
+    .dot:nth-child(4) { background: var(--purple); animation-delay: 0.42s; }
+
+    @keyframes bounce {
+      from { transform: translateY(0) scale(1); }
+      to   { transform: translateY(-18px) scale(1.08); }
+    }
+
+    .loading-text {
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .loading-sub {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-top: 6px;
+      font-weight: 600;
+    }
+
+    /* Results */
+    .results {
+      display: none;
+      animation: popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .results.visible {
+      display: block;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(16px) scale(0.98); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .result-hero {
+      background: linear-gradient(135deg, #fff3bf 0%, #ffd8a8 100%);
+      border: 3px solid var(--ink);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      padding: 24px;
+      margin-bottom: 22px;
+    }
+
+    .result-hero.not-cartoon {
+      background: linear-gradient(135deg, #e7f5ff 0%, #e5dbff 100%);
+    }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .cartoon-kicker {
+      font-size: 0.85rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .cartoon-title {
+      font-family: "Fredoka", "Comic Sans MS", "Trebuchet MS", system-ui, sans-serif;
+      font-size: clamp(1.7rem, 4vw, 2.4rem);
+      font-weight: 900;
+      line-height: 1.15;
+    }
+
+    .confidence-badge {
+      border: 3px solid var(--ink);
+      border-radius: 999px;
+      padding: 6px 16px;
+      font-weight: 900;
+      font-size: 0.92rem;
+      box-shadow: 3px 3px 0 var(--ink);
+      color: #fff;
+      white-space: nowrap;
+    }
+
+    .conf-high { background: var(--green); }
+    .conf-medium { background: var(--orange); }
+    .conf-low { background: var(--coral); }
+
+    .meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+      border: 2.5px solid var(--ink);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .section-heading {
+      font-family: "Fredoka", "Comic Sans MS", "Trebuchet MS", system-ui, sans-serif;
+      font-size: 1.38rem;
+      font-weight: 900;
+      margin: 22px 0 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--yellow);
+      border: 3px solid var(--ink);
+      border-radius: 12px;
+      padding: 6px 14px;
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .info-card {
+      background: var(--paper);
+      border: 3px solid var(--ink);
+      border-radius: 20px;
+      box-shadow: var(--shadow-sm);
+      padding: 18px;
+    }
+
+    .info-card.full {
+      grid-column: 1 / -1;
+    }
+
+    .card-accent-teal { border-top: 8px solid var(--teal); }
+    .card-accent-purple { border-top: 8px solid var(--purple); }
+    .card-accent-coral { border-top: 8px solid var(--coral); }
+    .card-accent-sky { border-top: 8px solid var(--sky); }
+    .card-accent-yellow { border-top: 8px solid var(--yellow); }
+    .card-accent-orange { border-top: 8px solid var(--orange); }
+
+    .card-label {
+      font-size: 0.85rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .card-text {
+      font-size: 1rem;
+      line-height: 1.55;
+      font-weight: 600;
+    }
+
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: #f1f3f5;
+      border: 2.5px solid var(--ink);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.92rem;
+      font-weight: 800;
+    }
+
+    .chip-character {
+      background: #e3fafc;
+    }
+
+    .chip-alt {
+      background: #fff4e6;
+    }
+
+    .swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid var(--ink);
+      flex-shrink: 0;
+    }
+
+    .reset-wrap {
+      text-align: center;
+      margin-top: 26px;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-top: 12px;
+    }
+
+    @media (max-width: 680px) {
+      .panel { padding: 18px; }
+      .card-grid { grid-template-columns: 1fr; }
+      .btn-identify { width: 100%; }
+      .preview-meta { align-items: center; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="hero">
+      <div class="hero-badge">AI Cartoon Detective</div>
+      <h1>Cartoon Identifier</h1>
+      <p class="subtitle">Upload a cartoon image to discover the show, characters, style &amp; story!</p>
+    </header>
+
+    <section class="panel" aria-label="Image upload">
+      <div id="dropZone" class="drop-zone" role="button" tabindex="0" aria-label="Upload cartoon image">
+        <div class="drop-icon" aria-hidden="true">&#127912;</div>
+        <div class="drop-title">Drag &amp; drop a picture here</div>
+        <div class="drop-hint">JPG, JPEG, PNG or WEBP &bull; Maximum 12 MB</div>
+        <button type="button" id="chooseBtn" class="btn btn-upload">&#128247; Choose Image</button>
+        <input
+          type="file"
+          id="imageInput"
+          class="file-input"
+          accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+        />
+      </div>
+
+      <div id="previewBox" class="preview-box">
+        <div class="preview-frame">
+          <img id="previewImg" alt="Preview of selected upload" />
+        </div>
+        <div class="preview-meta">
+          <div id="fileInfo" class="file-pill"></div>
+          <p class="privacy-note">
+            Photos are resized in memory (max 1024 px) and converted to a clean JPEG without hidden location metadata. Nothing is saved permanently.
+          </p>
+          <button type="button" id="clearBtn" class="btn btn-secondary">&#10006; Remove Photo</button>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" id="identifyBtn" class="btn btn-identify" disabled>
+          &#10024; Identify Cartoon
+        </button>
+      </div>
+    </section>
+
+    <div id="errorAlert" class="alert-error" role="alert" aria-live="polite">
+      <span aria-hidden="true">&#9888;&#65039;</span>
+      <span id="errorText"></span>
+    </div>
+
+    <section id="loadingCard" class="panel loading-card" aria-live="polite">
+      <div class="bouncer-row" aria-hidden="true">
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+      </div>
+      <div class="loading-text">Identifying your cartoon...</div>
+      <div class="loading-sub">Checking art style, characters, colours, and clues!</div>
+    </section>
+
+    <section id="resultsSection" class="results" aria-live="polite">
+      <div id="resultHero" class="result-hero">
+        <div class="hero-top">
+          <div>
+            <div id="cartoonKicker" class="cartoon-kicker">Identification Result</div>
+            <h2 id="cartoonName" class="cartoon-title"></h2>
+          </div>
+          <span id="confidenceBadge" class="confidence-badge"></span>
+        </div>
+        <p id="nonCartoonSummary" class="card-text" hidden></p>
+        <div id="heroMetaPills" class="meta-pills">
+          <span id="cartoonTypePill" class="pill"></span>
+          <span id="animationStylePill" class="pill"></span>
+        </div>
+      </div>
+
+      <div id="cartoonDetails">
+        <h3 class="section-heading">&#129490; Character Information</h3>
+        <div class="card-grid">
+          <article class="info-card card-accent-teal full">
+            <div class="card-label">Character Names</div>
+            <div id="characterNames" class="chip-list"></div>
+          </article>
+          <article class="info-card card-accent-purple">
+            <div class="card-label">Characters Description</div>
+            <p id="charactersDescription" class="card-text"></p>
+          </article>
+          <article class="info-card card-accent-coral">
+            <div class="card-label">Appearance</div>
+            <p id="appearance" class="card-text"></p>
+          </article>
+          <article class="info-card card-accent-sky full">
+            <div class="card-label">Clothing</div>
+            <p id="clothing" class="card-text"></p>
+          </article>
+        </div>
+
+        <h3 class="section-heading">&#127752; Scene &amp; Story</h3>
+        <div class="card-grid">
+          <article class="info-card card-accent-yellow">
+            <div class="card-label">Colours</div>
+            <div id="colours" class="chip-list"></div>
+          </article>
+          <article class="info-card card-accent-teal">
+            <div class="card-label">Background</div>
+            <p id="background" class="card-text"></p>
+          </article>
+          <article class="info-card card-accent-purple full">
+            <div class="card-label">Story Description</div>
+            <p id="storyDescription" class="card-text"></p>
+          </article>
+          <article id="otherMatchesCard" class="info-card card-accent-orange full" hidden>
+            <div class="card-label">Other Possible Matches</div>
+            <div id="otherMatches" class="chip-list"></div>
+          </article>
+        </div>
+      </div>
+
+      <div class="reset-wrap">
+        <button type="button" id="anotherBtn" class="btn btn-upload">&#128257; Identify Another Image</button>
+      </div>
+    </section>
+
+    <footer>Built with Flask, Pillow &amp; Gemini 3.5 Flash-Lite</footer>
+  </main>
+
+  <script>
+    const MAX_BYTES = 12 * 1024 * 1024;
+    const ALLOWED_EXTS = new Set(["jpg", "jpeg", "png", "webp"]);
+    const ALLOWED_MIMES = new Set(["image/jpeg", "image/png", "image/webp"]);
+
+    const dropZone = document.getElementById("dropZone");
+    const chooseBtn = document.getElementById("chooseBtn");
+    const imageInput = document.getElementById("imageInput");
+    const previewBox = document.getElementById("previewBox");
+    const previewImg = document.getElementById("previewImg");
+    const fileInfo = document.getElementById("fileInfo");
+    const clearBtn = document.getElementById("clearBtn");
+    const identifyBtn = document.getElementById("identifyBtn");
+    const errorAlert = document.getElementById("errorAlert");
+    const errorText = document.getElementById("errorText");
+    const loadingCard = document.getElementById("loadingCard");
+    const resultsSection = document.getElementById("resultsSection");
+
+    let selectedFile = null;
+    let previewObjectUrl = null;
+
+    function showError(message) {
+      errorText.textContent = message;
+      errorAlert.classList.add("visible");
+    }
+
+    function clearError() {
+      errorText.textContent = "";
+      errorAlert.classList.remove("visible");
+    }
+
+    function formatBytes(bytes) {
+      if (bytes < 1024) return bytes + " B";
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+      return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+    }
+
+    function revokePreviewUrl() {
+      if (previewObjectUrl) {
+        URL.revokeObjectURL(previewObjectUrl);
+        previewObjectUrl = null;
+      }
+    }
+
+    function resetSelection() {
+      selectedFile = null;
+      imageInput.value = "";
+      revokePreviewUrl();
+      previewImg.removeAttribute("src");
+      previewBox.classList.remove("visible");
+      identifyBtn.disabled = true;
+      resultsSection.classList.remove("visible");
+      clearError();
+    }
+
+    function validateClientFile(file) {
+      const parts = file.name.split(".");
+      const ext = parts.length > 1 ? parts.pop().toLowerCase() : "";
+      if (!ALLOWED_EXTS.has(ext) || (file.type && !ALLOWED_MIMES.has(file.type))) {
+        return "Wrong file format. Please upload a JPG, JPEG, PNG, or WEBP photo.";
+      }
+      if (file.size > MAX_BYTES) {
+        return "File is larger than 12 MB. Please choose a smaller image.";
+      }
+      return null;
+    }
+
+    function handleFile(file) {
+      if (!file) return;
+      clearError();
+      resultsSection.classList.remove("visible");
+
+      const error = validateClientFile(file);
+      if (error) {
+        resetSelection();
+        showError(error);
+        return;
+      }
+
+      selectedFile = file;
+      revokePreviewUrl();
+      previewObjectUrl = URL.createObjectURL(file);
+      previewImg.src = previewObjectUrl;
+      fileInfo.textContent = file.name + " (" + formatBytes(file.size) + ")";
+      previewBox.classList.add("visible");
+      identifyBtn.disabled = false;
+    }
+
+    function renderChips(container, items, extraClass, emptyMessage, showSwatch) {
+      container.textContent = "";
+      if (!Array.isArray(items) || items.length === 0) {
+        const msg = document.createElement("span");
+        msg.className = "card-text";
+        msg.textContent = emptyMessage;
+        container.appendChild(msg);
+        return;
+      }
+
+      items.forEach((rawItem) => {
+        const label = String(rawItem).trim();
+        if (!label) return;
+        const chip = document.createElement("span");
+        chip.className = extraClass ? "chip " + extraClass : "chip";
+
+        if (showSwatch) {
+          const swatch = document.createElement("span");
+          swatch.className = "swatch";
+          const cssCandidate = label.toLowerCase().replace(/\s+/g, "");
+          if (CSS.supports("background-color", cssCandidate)) {
+            swatch.style.backgroundColor = cssCandidate;
+            chip.appendChild(swatch);
+          } else if (CSS.supports("background-color", label.toLowerCase())) {
+            swatch.style.backgroundColor = label.toLowerCase();
+            chip.appendChild(swatch);
+          }
+        }
+
+        const text = document.createElement("span");
+        text.textContent = label;
+        chip.appendChild(text);
+        container.appendChild(chip);
+      });
+    }
+
+    function renderResults(data) {
+      const hero = document.getElementById("resultHero");
+      const kicker = document.getElementById("cartoonKicker");
+      const title = document.getElementById("cartoonName");
+      const badge = document.getElementById("confidenceBadge");
+      const nonCartoonSummary = document.getElementById("nonCartoonSummary");
+      const metaPills = document.getElementById("heroMetaPills");
+      const cartoonDetails = document.getElementById("cartoonDetails");
+
+      const conf = (data.confidence || "Low").toLowerCase();
+      badge.textContent = (data.confidence || "Low") + " Confidence";
+      badge.className = "confidence-badge conf-" + (
+        conf === "high" || conf === "medium" ? conf : "low"
+      );
+
+      if (!data.is_cartoon) {
+        hero.classList.add("not-cartoon");
+        kicker.textContent = "Not a Cartoon Detected";
+        title.textContent = "This image does not look like a cartoon";
+        nonCartoonSummary.textContent = data.story_description || "No cartoon or animated show was detected in this image.";
+        nonCartoonSummary.hidden = false;
+        metaPills.hidden = true;
+        cartoonDetails.hidden = true;
+      } else {
+        hero.classList.remove("not-cartoon");
+        kicker.textContent = "Cartoon Identified";
+        title.textContent = data.cartoon_name || "Unknown Cartoon";
+        nonCartoonSummary.hidden = true;
+        metaPills.hidden = false;
+        cartoonDetails.hidden = false;
+
+        document.getElementById("cartoonTypePill").textContent =
+          "Type: " + (data.cartoon_type || "Unknown");
+        document.getElementById("animationStylePill").textContent =
+          "Style: " + (data.animation_style || "Unknown");
+
+        renderChips(
+          document.getElementById("characterNames"),
+          data.character_names,
+          "chip-character",
+          "No specific character could be confidently named from this image.",
+          false
+        );
+
+        document.getElementById("charactersDescription").textContent =
+          data.characters_description || "Not available.";
+        document.getElementById("appearance").textContent =
+          data.appearance || "Not available.";
+        document.getElementById("clothing").textContent =
+          data.clothing || "Not available.";
+
+        renderChips(
+          document.getElementById("colours"),
+          data.colours,
+          "",
+          "No dominant colours listed.",
+          true
+        );
+
+        document.getElementById("background").textContent =
+          data.background || "Not available.";
+        document.getElementById("storyDescription").textContent =
+          data.story_description || "Not available.";
+
+        const otherCard = document.getElementById("otherMatchesCard");
+        if (Array.isArray(data.other_possible_matches) && data.other_possible_matches.length > 0) {
+          renderChips(
+            document.getElementById("otherMatches"),
+            data.other_possible_matches,
+            "chip-alt",
+            "",
+            false
+          );
+          otherCard.hidden = false;
+        } else {
+          otherCard.hidden = true;
+        }
+      }
+
+      resultsSection.classList.add("visible");
+      resultsSection.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    chooseBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      imageInput.click();
+    });
+
+    dropZone.addEventListener("click", () => imageInput.click());
+    dropZone.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        imageInput.click();
+      }
+    });
+
+    ["dragenter", "dragover"].forEach((evtName) => {
+      dropZone.addEventListener(evtName, (e) => {
+        e.preventDefault();
+        dropZone.classList.add("dragover");
+      });
+    });
+
+    ["dragleave", "drop"].forEach((evtName) => {
+      dropZone.addEventListener(evtName, (e) => {
+        e.preventDefault();
+        dropZone.classList.remove("dragover");
+      });
+    });
+
+    dropZone.addEventListener("drop", (e) => {
+      const files = e.dataTransfer.files;
+      if (files && files.length > 0) {
+        handleFile(files[0]);
+      }
+    });
+
+    imageInput.addEventListener("change", () => {
+      if (imageInput.files && imageInput.files.length > 0) {
+        handleFile(imageInput.files[0]);
+      }
+    });
+
+    clearBtn.addEventListener("click", resetSelection);
+    document.getElementById("anotherBtn").addEventListener("click", () => {
+      resetSelection();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    identifyBtn.addEventListener("click", async () => {
+      if (!selectedFile) return;
+      clearError();
+      resultsSection.classList.remove("visible");
+      loadingCard.classList.add("visible");
+      identifyBtn.disabled = true;
+      chooseBtn.disabled = true;
+      clearBtn.disabled = true;
+
+      const formData = new FormData();
+      formData.append("image", selectedFile);
+
+      try {
+        const response = await fetch("/identify", {
+          method: "POST",
+          body: formData,
+        });
+
+        let payload = {};
+        try {
+          payload = await response.json();
+        } catch (_parseErr) {
+          payload = {};
+        }
+
+        if (!response.ok) {
+          showError(
+            payload.error || "Could not identify the cartoon. Please try again."
+          );
+          return;
+        }
+
+        renderResults(payload);
+      } catch (_networkErr) {
+        showError(
+          "No internet connection or server is unreachable. Please check your connection and try again."
+        );
+      } finally {
+        loadingCard.classList.remove("visible");
+        identifyBtn.disabled = !selectedFile;
+        chooseBtn.disabled = false;
+        clearBtn.disabled = false;
+      }
+    });
+
+    window.addEventListener("beforeunload", revokePreviewUrl);
+  </script>
+</body>
+</html>
